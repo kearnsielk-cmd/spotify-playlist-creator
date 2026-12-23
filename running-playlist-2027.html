@@ -7,16 +7,16 @@
 main{width:min(100%,620px);background:#202020;border:1px solid #383838;border-radius:22px;padding:26px}
 h1{font-size:29px;margin:4px 0 8px}p{color:#c8c8c8;line-height:1.5}button{border:0;border-radius:999px;background:#1ed760;color:#071b0d;font-weight:800;font-size:16px;padding:15px 22px;width:100%;margin-top:12px;cursor:pointer}
 button:disabled{opacity:.5;cursor:wait}.small{font-size:13px;color:#aaa}.status{margin-top:16px;padding:14px;border-radius:12px;background:#292929;overflow-wrap:anywhere;line-height:1.5}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}.stat{background:#292929;border-radius:12px;padding:13px}.stat b{display:block;font-size:22px;color:#1ed760}a{color:#1ed760}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.stat{background:#292929;border-radius:12px;padding:13px}.stat b{display:block;font-size:22px;color:#1ed760}a{color:#1ed760}
 </style></head><body><main>
 <div style="color:#1ed760;font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:12px">Running Plan · Spotify</div>
 <h1>Running Playlist 2027</h1>
-<p>Your four-hour running playlist, combining your original tracks with similar indie and alternative artists. Tracks are ordered in two sections.</p>
-<div class="stats"><div class="stat"><b>35 tracks</b><span class="small">Part 1 · your original music</span></div><div class="stat"><b>40 tracks</b><span class="small">Part 2 · similar artists</span></div></div>
+<p>Your running playlist: original indie favourites, similar artists, plus six guest additions from Hamilton, Lizzo and Harry Styles. All additions are within 155–165 BPM.</p>
+<div class="stats"><div class="stat"><b>35</b><span class="small">Original tracks</span></div><div class="stat"><b>34</b><span class="small">Similar artists</span></div><div class="stat"><b>6</b><span class="small">Guest additions</span></div></div>
 <p class="small">Spotify login uses PKCE. Your access token stays in this browser session. The playlist will be private.</p>
 <button id="connect">Connect Spotify</button><button id="create" hidden>Create my combined playlist</button>
 <div id="status" class="status" role="status">Ready to connect.</div>
-<p class="small">Part 1 uses the Spotify track IDs from your export. Part 2 is matched by track and artist through Spotify search before adding.</p>
+<p class="small">Part 1 uses the Spotify track IDs from your export. New additions are matched by track and artist through Spotify search before adding.</p>
 </main>
 <script>
 const CLIENT_ID="4069958f46d2447d902cbe291b729d05";
