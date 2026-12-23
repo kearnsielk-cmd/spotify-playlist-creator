@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Attempt 2 – Spotify Playlist Creator</title>
+<title>V3 – Spotify Playlist Creator</title>
 <style>
 :root{color-scheme:dark;font-family:system-ui,-apple-system,sans-serif;background:#101010;color:#fff}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px}
@@ -10,11 +10,11 @@ button:disabled{opacity:.5;cursor:wait}.small{font-size:13px;color:#aaa}.status{
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.stat{background:#292929;border-radius:12px;padding:13px}.stat b{display:block;font-size:22px;color:#1ed760}a{color:#1ed760}
 </style></head><body><main>
 <div style="color:#1ed760;font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:12px">Running Plan · Spotify</div>
-<h1>Attempt 2</h1>
-<p>Your running playlist: original indie favourites, similar artists, plus ten guest additions from Hamilton, Lizzo, Harry Styles, AC/DC and Oasis. All additions are within 155–165 BPM.</p>
+<h1>V3</h1>
+<p>Your V3 running playlist: all 98 tracks from Attempt 2, including verified musical theatre additions. Target tempo 155–165 BPM for the selected additions.</p>
 <div class="stats"><div class="stat"><b>35</b><span class="small">Original tracks</span></div><div class="stat"><b>34</b><span class="small">Similar artists</span></div><div class="stat"><b>10</b><span class="small">Guest additions</span></div></div>
 <p class="small">Spotify login uses PKCE. Your access token stays in this browser session. The playlist will be private.</p>
-<button id="connect">Connect Spotify</button><button id="create" hidden>Create Attempt 2</button>
+<button id="connect">Connect Spotify</button><button id="create" hidden>Create V3</button>
 <div id="status" class="status" role="status">Ready to connect.</div>
 <p class="small">Part 1 uses the Spotify track IDs from your export. New additions are matched by track and artist through Spotify search before adding.</p>
 </main>
@@ -27,10 +27,10 @@ const $=id=>document.getElementById(id),say=s=>$("status").textContent=s;
 function enc(b){return btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
 function rand(n=48){let a=new Uint8Array(n);crypto.getRandomValues(a);return enc(a)}
 async function login(){let verifier=rand(),state=rand(18),challenge=enc(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier)));sessionStorage.setItem("sp_v",verifier);sessionStorage.setItem("sp_s",state);let u=new URL("https://accounts.spotify.com/authorize");u.search=new URLSearchParams({client_id:CLIENT_ID,response_type:"code",redirect_uri:REDIRECT_URI,scope:SCOPES,state,code_challenge_method:"S256",code_challenge:challenge});location.href=u}
-async function callback(){let q=new URLSearchParams(location.search),code=q.get("code");if(q.get("error")){say("Spotify login error: "+q.get("error"));return}if(!code)return;if(q.get("state")!==sessionStorage.getItem("sp_s")){say("Security check failed. Please connect again.");return}let verifier=sessionStorage.getItem("sp_v");history.replaceState({},document.title,REDIRECT_URI);let r=await fetch("https://accounts.spotify.com/api/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({client_id:CLIENT_ID,grant_type:"authorization_code",code,redirect_uri:REDIRECT_URI,code_verifier:verifier})});let d=await r.json();sessionStorage.removeItem("sp_v");sessionStorage.removeItem("sp_s");if(!r.ok)throw Error(d.error_description||d.error);sessionStorage.setItem("sp_access",d.access_token);$("connect").hidden=true;$("create").hidden=false;say("Spotify connected. Ready to create all 80 tracks.")}
+async function callback(){let q=new URLSearchParams(location.search),code=q.get("code");if(q.get("error")){say("Spotify login error: "+q.get("error"));return}if(!code)return;if(q.get("state")!==sessionStorage.getItem("sp_s")){say("Security check failed. Please connect again.");return}let verifier=sessionStorage.getItem("sp_v");history.replaceState({},document.title,REDIRECT_URI);let r=await fetch("https://accounts.spotify.com/api/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({client_id:CLIENT_ID,grant_type:"authorization_code",code,redirect_uri:REDIRECT_URI,code_verifier:verifier})});let d=await r.json();sessionStorage.removeItem("sp_v");sessionStorage.removeItem("sp_s");if(!r.ok)throw Error(d.error_description||d.error);sessionStorage.setItem("sp_access",d.access_token);$("connect").hidden=true;$("create").hidden=false;say("Spotify connected. Ready to create all 98 tracks.")}
 async function api(path,token,options={}){let r=await fetch("https://api.spotify.com/v1"+path,{...options,headers:{Authorization:"Bearer "+token,"Content-Type":"application/json",...(options.headers||{})}});let d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error?.message||("Spotify API error "+r.status));return d}
 async function create(){let token=sessionStorage.getItem("sp_access");if(!token){say("Session expired. Please connect again.");return}$("create").disabled=true;try{
-say("Creating your private playlist…");let p=await api("/me/playlists",token,{method:"POST",body:JSON.stringify({name:"Attempt 2",description:"Part 1: original playlist favourites. Part 2: similar indie and alternative artists. Target tempo 150–170 BPM.",public:false})});
+say("Creating your private playlist…");let p=await api("/me/playlists",token,{method:"POST",body:JSON.stringify({name:"V3",description:"V3: all 98 tracks carried over from Attempt 2, including verified guest additions. Target tempo 155–165 BPM for selected additions.",public:false})});
 let uris=[];for(let i=0;i<tracks.length;i++){let t=tracks[i];say("Finding track "+(i+1)+" of "+tracks.length+": "+t.name+" – "+t.artist);if(t.uri){uris.push(t.uri);continue}let q="track:"+t.name+" artist:"+t.artist;let res=await api("/search?type=track&limit=5&market=GB&q="+encodeURIComponent(q),token);let found=(res.tracks?.items||[]).find(z=>z.name.toLowerCase()===t.name.toLowerCase()&&z.artists.some(a=>a.name.toLowerCase()===t.artist.toLowerCase()))||(res.tracks?.items||[])[0];if(found)uris.push(found.uri)}
 if(!uris.length)throw Error("Spotify could not match any tracks.");
 for(let i=0;i<uris.length;i+=100){say("Adding tracks "+(i+1)+"–"+Math.min(i+100,uris.length)+" of "+uris.length+"…");await api("/playlists/"+p.id+"/items",token,{method:"POST",body:JSON.stringify({uris:uris.slice(i,i+100)})})}
